@@ -1,0 +1,35 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522"><title>NOVA AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101522;color:#edf2ff;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#171f30;border-bottom:1px solid #29344a}h1{margin:0;color:#8bb8ff;font-size:25px}
+small{color:#a9b5ca}.wrap{padding:16px;max-width:850px;margin:auto}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{background:#263650;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:15px}
+button.active{background:#3975c8}.panel{background:#192337;border:1px solid #2b3a55;border-radius:16px;padding:16px;margin-top:12px}
+textarea,input{width:100%;background:#0f1726;color:#fff;border:1px solid #35445e;border-radius:12px;padding:13px;font-size:16px;margin:8px 0}
+textarea{min-height:110px;resize:vertical}.messages{min-height:190px;max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:12px;border-radius:12px;white-space:pre-wrap;line-height:1.6}.user{background:#24466f;align-self:flex-start}.ai{background:#263044;align-self:stretch}
+.hidden{display:none}.muted{color:#a9b5ca;font-size:13px;line-height:1.6}.row{display:flex;gap:8px}.row button{white-space:nowrap}
+</style></head><body>
+<header><h1>NOVA AI</h1><small>مساعدك الشخصي للدراسة والتنظيم</small></header>
+<div class="wrap"><div class="tabs">
+<button class="active" onclick="tab('chat',this)">المحادثة</button><button onclick="tab('notes',this)">ملاحظاتي</button><button onclick="tab('quiz',this)">اختبار</button><button onclick="tab('settings',this)">الإعدادات</button></div>
+<section id="chat" class="panel"><div class="muted">المحادثة الذكية تعمل عند ضبط رابط الخادم والاتصال بالإنترنت. ملاحظاتك محفوظة على الجهاز.</div>
+<div id="messages" class="messages"></div><textarea id="prompt" placeholder="اكتب سؤالك هنا..."></textarea><button onclick="send()">إرسال</button></section>
+<section id="notes" class="panel hidden"><h3>ملاحظاتي</h3><textarea id="notesText" placeholder="اكتب ملخصاتك وملاحظاتك..."></textarea><button onclick="saveNotes()">حفظ الملاحظات</button><p id="saved" class="muted"></p></section>
+<section id="quiz" class="panel hidden"><h3>اختبار سريع</h3><p>ما ناتج 7 × 8 ؟</p><button onclick="check(54)">54</button> <button onclick="check(56)">56</button> <button onclick="check(64)">64</button><p id="quizResult"></p></section>
+<section id="settings" class="panel hidden"><h3>ربط محرك الذكاء الاصطناعي</h3><p class="muted">ضع رابط خادمك الآمن فقط، وليس مفتاح API. لا تضع أي مفتاح سري داخل التطبيق.</p>
+<input id="backend" placeholder="https://your-server.example"><button onclick="saveBackend()">حفظ رابط الخادم</button><p id="backendStatus" class="muted"></p></section></div>
+<script>
+function tab(id,b){document.querySelectorAll('section').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function store(k,v){if(window.Nova)Nova.save(k,v);else localStorage.setItem(k,v)}
+function retrieve(k){return window.Nova?Nova.load(k):localStorage.getItem(k)||''}
+document.getElementById('notesText').value=retrieve('notes');
+document.getElementById('backend').value=window.Nova?Nova.getBackend():'';
+function saveNotes(){store('notes',document.getElementById('notesText').value);document.getElementById('saved').textContent='تم حفظ ملاحظاتك على الجهاز.'}
+function saveBackend(){if(window.Nova){Nova.setBackend(document.getElementById('backend').value);document.getElementById('backendStatus').textContent='تم حفظ الرابط.'}else document.getElementById('backendStatus').textContent='إعداد رابط الخادم متاح داخل تطبيق Android.'}
+function bubble(t,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=t;document.getElementById('messages').appendChild(d);d.scrollIntoView()}
+function send(){let v=document.getElementById('prompt').value.trim();if(!v)return;document.getElementById('prompt').value='';bubble(v,'user');bubble('جاري التفكير...','ai');window.waiting=true;if(window.Nova)Nova.ask(v,'reply');else onNovaReply('هذه معاينة. شغّل نسخة Android واضبط رابط الخادم لتفعيل الذكاء الاصطناعي.')}
+window.onNovaReply=function(t){let m=document.querySelectorAll('.msg.ai');if(m.length)m[m.length-1].textContent=t}
+function check(n){document.getElementById('quizResult').textContent=n===56?'إجابة صحيحة!':'حاول مرة تانية.'}
+</script></body></html>
